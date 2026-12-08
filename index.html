@@ -1,0 +1,1114 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Letter</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #030406;
+    color: #eee;
+    font-family: Georgia, serif;
+}
+
+.container {
+    max-width: 780px;
+    margin: auto;
+    padding: 20px 24px 50px;
+}
+
+header {
+    text-align: center;
+}
+
+h1 {
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: normal;
+    color: #f4e5c3;
+    margin: 20px 0 10px;
+}
+
+.subtitle {
+    color: #999;
+    font-size: 14px;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+label {
+    display: block;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+textarea {
+    width: 100%;
+    height: 160px;
+    padding: 18px;
+    background: #151719;
+    border: 1px solid #484848;
+    border-radius: 14px;
+    color: white;
+    font-size: 17px;
+    line-height: 1.7;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+}
+
+textarea:focus {
+    border-color: #d4b776;
+}
+
+.counter {
+    text-align: right;
+    font-size: 14px;
+    color: #999;
+    margin: 10px 0 20px;
+}
+
+.buttons {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+button {
+    flex: 1;
+    padding: 16px;
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid #555;
+    background: #17191b;
+    color: white;
+}
+
+button:hover {
+    background: #30342f;
+}
+
+.primary {
+    background: #e9dfc6;
+    color: #171717;
+    border: none;
+}
+
+.primary:hover {
+    background: #fff4d9;
+}
+
+.letter {
+    text-align: center;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.letter-card {
+    border: 1px solid #61543a;
+    border-radius: 18px;
+    padding: 30px 25px;
+    background: linear-gradient(
+        145deg, #151b17, #090b0a
+    );
+    margin: 20px 0;
+}
+
+.letter-card h2 {
+    color: #eed49a;
+    font-weight: normal;
+    font-size: 28px;
+}
+
+#letterText {
+    font-size: 18px;
+    line-height: 1.9;
+    min-height: 70px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: #eee5d3;
+}
+
+#openButton {
+    width: 100%;
+    margin: 15px 0;
+}
+
+.share-box {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #444;
+    border-radius: 14px;
+    background: #111613;
+}
+
+.share-box input {
+    width: 100%;
+    padding: 13px;
+    background: #080a09;
+    color: #eee;
+    border: 1px solid #555;
+    border-radius: 8px;
+    margin: 12px 0;
+    font-size: 14px;
+}
+
+.notice {
+    color: #a8a8a8;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+#status {
+    color: #dfc78a;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+footer {
+    text-align: center;
+    margin-top: 50px;
+    border-top: 1px solid #292929;
+    padding: 25px 0;
+    font-size: 13px;
+    color: #777;
+    line-height: 1.8;
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 12px 16px 35px;
+    }
+
+    button {
+        font-size: 14px;
+        padding: 14px 10px;
+    }
+
+    .letter-card {
+        padding: 25px 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>Christmas Letter</h1>
+    <p class="subtitle">
+        당신의 마음에 크리스마스를 더하다.
+    </p>
+</header>
+
+<canvas id="scene" width="850" height="760"></canvas>
+
+<section id="editor">
+
+    <label for="message">
+        크리스마스 편지
+    </label>
+
+    <textarea
+        id="message"
+        maxlength="200"
+        placeholder="트리에 담아 전달할 편지를 적어주세요."
+    ></textarea>
+
+    <div class="counter">
+        <span id="count">0</span>/200
+    </div>
+
+    <div class="buttons">
+        <button onclick="previewLetter()">
+            미리보기
+        </button>
+
+        <button class="primary"
+                onclick="shareLetter()">
+            링크 공유하기
+        </button>
+    </div>
+
+    <p class="notice">
+        작성한 편지는 공유 링크에 포함됩니다.
+        링크를 가진 사람은 편지를 읽을 수 있으므로
+        민감한 개인정보는 입력하지 마세요.
+    </p>
+
+    <div class="share-box" id="shareBox" hidden>
+
+        <strong>크리스마스 편지 링크</strong>
+
+        <input id="shareUrl"
+               type="text"
+               readonly
+               aria-label="공유 링크">
+
+        <div class="buttons">
+            <button onclick="copyLink()">
+                링크 복사
+            </button>
+
+            <button class="primary"
+                    onclick="testLink()">
+                링크 열어보기
+            </button>
+        </div>
+
+        <p id="status" role="status"></p>
+
+    </div>
+
+</section>
+
+<section class="letter" id="letter" hidden>
+
+    <p id="receiverTitle">
+        당신에게 도착한 크리스마스 편지
+    </p>
+
+    <button id="openButton"
+            class="primary"
+            onclick="openLetter()">
+        크리스마스 편지 열기
+    </button>
+
+    <div class="letter-card"
+         id="letterCard" hidden>
+
+        <h2>Merry Christmas</h2>
+
+        <div id="letterText"></div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button onclick="replayLetter()">
+            다시 보기
+        </button>
+
+        <button id="editButton"
+                onclick="editLetter()">
+            편지 수정하기
+        </button>
+
+        <button id="newButton"
+                class="primary"
+                onclick="newLetter()" hidden>
+            나도 편지 만들기
+        </button>
+
+    </div>
+
+</section>
+
+<footer>
+    Christmas Letter · 2026
+    <br>
+    마음을 전하는 디지털 크리스마스 카드
+</footer>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("scene");
+const ctx = canvas.getContext("2d");
+
+const W = canvas.width;
+const H = canvas.height;
+
+const tree = [];
+const snow = [];
+const ornaments = [];
+const gifts = [];
+const star = [];
+
+const chars = ".:*+01x#@";
+
+let start = performance.now();
+let previous = start;
+let savedMessage = "";
+let typingTimer;
+let receiverMode = false;
+
+function rand(min,max) {
+    return min + Math.random()*(max-min);
+}
+
+function character() {
+    return chars[
+        Math.floor(Math.random()*chars.length)
+    ];
+}
+
+// Tree shape
+
+function radiusAt(h) {
+    const layer = (h*7)%1;
+
+    return 205*(1-h)*(1-0.23*layer);
+}
+
+// Tree particles
+
+for(let i=0;i<18000;i++) {
+
+    const h = Math.random();
+    const a = rand(0,Math.PI*2);
+    const r = radiusAt(h)*rand(0.55,1.03);
+
+    tree.push({
+        x: Math.cos(a)*r,
+        z: Math.sin(a)*r,
+        y: h*490,
+        h: h,
+        char: character(),
+        size: rand(3,5.5),
+        light: rand(0.45,1.2),
+        gold: Math.random()<0.035
+    });
+}
+
+// Snow particles
+
+for(let i=0;i<140;i++) {
+
+    snow.push({
+        x: rand(0,W),
+        y: rand(0,H),
+        speed: rand(20,85),
+        size: rand(3,10),
+        opacity: rand(0.15,0.65)
+    });
+}
+
+// Round ornaments
+
+for(let i=0;i<30;i++) {
+
+    const h = rand(0.09,0.86);
+    const a = rand(0,Math.PI*2);
+    const r = radiusAt(h)+5;
+    const points = [];
+
+    for(let j=0;j<100;j++) {
+
+        const u = rand(-1,1);
+        const t = rand(0,Math.PI*2);
+        const s = Math.sqrt(1-u*u);
+
+        points.push({
+            x:12*s*Math.cos(t),
+            y:12*u,
+            z:12*s*Math.sin(t)
+        });
+    }
+
+    ornaments.push({
+        x:Math.cos(a)*r,
+        z:Math.sin(a)*r,
+        y:h*490,
+        color:i%3,
+        points:points
+    });
+}
+
+// Gift boxes
+
+const giftColors = [
+    [200,65,80],
+    [220,175,80],
+    [75,115,190],
+    [200,120,160],
+    [80,150,105]
+];
+
+for(let i=0;i<7;i++) {
+
+    const a = i*Math.PI*2/7;
+    const r = rand(195,245);
+    const size = rand(30,44);
+    const points = [];
+
+    for(let j=0;j<450;j++) {
+
+        let x = rand(-0.5,0.5);
+        let y = rand(0,1);
+        let z = rand(-0.5,0.5);
+
+        const face = Math.floor(rand(0,6));
+
+        if(face===0) x=-0.5;
+        if(face===1) x=0.5;
+        if(face===2) z=-0.5;
+        if(face===3) z=0.5;
+        if(face===4) y=1;
+        if(face===5) y=0;
+
+        points.push({
+            x:x*size,
+            y:y*size,
+            z:z*size,
+            ribbon:Math.abs(x)<0.09 ||
+                   Math.abs(z)<0.09
+        });
+    }
+
+    gifts.push({
+        x:Math.cos(a)*r,
+        z:Math.sin(a)*r,
+        color:giftColors[i%5],
+        points:points
+    });
+}
+
+// Filled golden star
+
+for(let i=0;i<10;i++) {
+
+    const a = -Math.PI/2+i*Math.PI/5;
+    const b = -Math.PI/2+(i+1)*Math.PI/5;
+
+    const r1 = i%2===0 ? 24:10;
+    const r2 = i%2===0 ? 10:24;
+
+    for(let j=0;j<65;j++) {
+
+        const t = Math.random();
+        const fill = Math.sqrt(Math.random());
+
+        star.push({
+            x:fill*(
+                Math.cos(a)*r1*(1-t)+
+                Math.cos(b)*r2*t
+            ),
+            y:fill*(
+                Math.sin(a)*r1*(1-t)+
+                Math.sin(b)*r2*t
+            )
+        });
+    }
+}
+
+// 3D projection
+
+function project(x,y,z,angle) {
+
+    const rx = x*Math.cos(angle)-
+               z*Math.sin(angle);
+
+    const rz = x*Math.sin(angle)+
+               z*Math.cos(angle);
+
+    const scale = 950/(950-rz);
+
+    return {
+        x:W/2+rx*scale,
+        y:610-y*scale+rz*0.16,
+        z:rz,
+        scale:scale
+    };
+}
+
+// Santa and reindeer
+
+const santa = [
+"          *",
+"      _  /|",
+" ____/##/ |",
+"/_________/",
+" \\_______/----- /\\_/\\",
+"              --( o o )",
+"                /| |\\",
+"                 / \\"
+];
+
+// Animation
+
+function animate(now) {
+
+    const time = (now-start)/1000;
+    const dt = Math.min(
+        (now-previous)/1000,0.05
+    );
+
+    previous = now;
+
+    const angle = time*0.22;
+
+    ctx.textAlign = "center";
+
+    ctx.fillStyle = "#030406";
+    ctx.fillRect(0,0,W,H);
+
+    // Background
+
+    const glow = ctx.createRadialGradient(
+        W/2,370,10,W/2,370,360
+    );
+
+    glow.addColorStop(0,"#131e16");
+    glow.addColorStop(1,"#030406");
+
+    ctx.fillStyle = glow;
+    ctx.fillRect(0,0,W,H);
+
+    // Ground shadow
+
+    const ground = ctx.createRadialGradient(
+        W/2,625,5,W/2,625,255
+    );
+
+    ground.addColorStop(
+        0,"rgba(40,55,43,0.4)"
+    );
+
+    ground.addColorStop(
+        1,"rgba(40,55,43,0)"
+    );
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        W/2,625,255,55,0,0,Math.PI*2
+    );
+
+    ctx.fillStyle = ground;
+    ctx.fill();
+
+    // Snow animation
+
+    for(const s of snow) {
+
+        s.y += s.speed*dt;
+
+        if(s.y>H) {
+            s.y=0;
+            s.x=rand(0,W);
+        }
+
+        ctx.font=`${s.size}px monospace`;
+
+        ctx.fillStyle=
+            `rgba(220,235,255,${s.opacity})`;
+
+        ctx.fillText("+",s.x,s.y);
+    }
+
+    // Flying Santa
+
+    if(time>12) {
+
+        const sx=
+            ((time-12)*65%(W+400))-300;
+
+        ctx.font="8px monospace";
+        ctx.textAlign="left";
+
+        santa.forEach((line,i)=>{
+
+            ctx.fillStyle=
+                i===2 ? "#c47b70":"#a99b7b";
+
+            ctx.fillText(
+                line,sx,85+i*8
+            );
+        });
+
+        ctx.textAlign="center";
+    }
+
+    // Tree growth
+
+    const growth=Math.min(time/5,1);
+    const visible=[];
+
+    for(const p of tree) {
+
+        if(p.h>growth) continue;
+
+        const v=project(
+            p.x,p.y,p.z,angle
+        );
+
+        visible.push({...v,p});
+    }
+
+    visible.sort((a,b)=>a.z-b.z);
+
+    for(const v of visible) {
+
+        const p=v.p;
+
+        const shade=Math.max(
+            0.22,
+            Math.min(1,0.65+v.z/400)
+        )*p.light;
+
+        let r=Math.min(255,125*shade);
+        let g=Math.min(255,190*shade);
+        let b=Math.min(255,75*shade);
+
+        if(p.gold) {
+            r=210*shade;
+            g=190*shade;
+            b=100*shade;
+        }
+
+        ctx.fillStyle=
+            `rgb(${r|0},${g|0},${b|0})`;
+
+        ctx.font=
+            `${p.size*v.scale}px monospace`;
+
+        ctx.fillText(p.char,v.x,v.y);
+    }
+
+    // Golden spiral lights
+
+    if(time>5) {
+
+        for(let i=0;i<850;i++) {
+
+            const h=i/850;
+
+            if(h>(time-5)/3) continue;
+
+            const a=h*Math.PI*12;
+            const r=radiusAt(h)+5;
+
+            const p=project(
+                Math.cos(a)*r,
+                h*490,
+                Math.sin(a)*r,
+                angle
+            );
+
+            if(p.z<0) continue;
+
+            const light=
+                0.5+0.5*Math.sin(time*3+i*0.3);
+
+            ctx.font="5px monospace";
+
+            ctx.fillStyle=
+                `rgba(255,220,145,${0.4+light*0.6})`;
+
+            ctx.fillText("*",p.x,p.y);
+        }
+    }
+
+    // Round ornaments
+
+    if(time>7) {
+
+        for(const o of ornaments) {
+
+            const center=project(
+                o.x,o.y,o.z,angle
+            );
+
+            if(center.z<0) continue;
+
+            for(const p of o.points) {
+
+                const v=project(
+                    o.x+p.x,
+                    o.y+p.y,
+                    o.z+p.z,
+                    angle
+                );
+
+                const shade=
+                    0.45+0.55*(p.y+12)/24;
+
+                const color=[
+                    [245,70,85],
+                    [245,200,100],
+                    [110,165,240]
+                ][o.color];
+
+                ctx.fillStyle=
+                    `rgb(${color.map(
+                        c=>Math.floor(c*shade)
+                    ).join(",")})`;
+
+                ctx.font="4px monospace";
+
+                ctx.fillText("*",v.x,v.y);
+            }
+        }
+    }
+
+    // Gift boxes
+
+    if(time>9) {
+
+        const visibleGifts=[];
+
+        for(const g of gifts) {
+
+            for(const p of g.points) {
+
+                const v=project(
+                    g.x+p.x,
+                    p.y-15,
+                    g.z+p.z,
+                    angle
+                );
+
+                visibleGifts.push({
+                    ...v,
+                    color:p.ribbon
+                        ? [245,215,140]
+                        : g.color
+                });
+            }
+        }
+
+        visibleGifts.sort(
+            (a,b)=>a.z-b.z
+        );
+
+        for(const p of visibleGifts) {
+
+            ctx.font="4px monospace";
+
+            ctx.fillStyle=
+                `rgb(${p.color.join(",")})`;
+
+            ctx.fillText("+",p.x,p.y);
+        }
+    }
+
+    // Golden star
+
+    if(time>8) {
+
+        const halo=ctx.createRadialGradient(
+            W/2,99,2,W/2,99,45
+        );
+
+        halo.addColorStop(
+            0,"rgba(255,211,100,0.3)"
+        );
+
+        halo.addColorStop(
+            1,"rgba(255,211,100,0)"
+        );
+
+        ctx.fillStyle=halo;
+        ctx.fillRect(W/2-45,54,90,90);
+
+        ctx.font="3px monospace";
+
+        for(const p of star) {
+
+            ctx.fillStyle="#ffe1a0";
+
+            ctx.fillText(
+                "*",W/2+p.x,99+p.y
+            );
+        }
+    }
+
+    // Merry Christmas
+
+    if(time>10) {
+
+        ctx.globalAlpha=
+            Math.min(time-10,1);
+
+        ctx.font="32px Georgia";
+        ctx.fillStyle="#f2dba4";
+
+        ctx.fillText(
+            "Merry Christmas",W/2,715
+        );
+
+        ctx.globalAlpha=1;
+    }
+
+    requestAnimationFrame(animate);
+}
+
+requestAnimationFrame(animate);
+
+// Letter functions
+
+const message=document.getElementById("message");
+
+const editor=document.getElementById("editor");
+
+const letter=document.getElementById("letter");
+
+const letterCard=document.getElementById("letterCard");
+
+const openButton=document.getElementById("openButton");
+
+const shareBox=document.getElementById("shareBox");
+
+const shareUrl=document.getElementById("shareUrl");
+
+const status=document.getElementById("status");
+
+message.addEventListener("input",()=>{
+
+    document.getElementById("count")
+        .textContent=message.value.length;
+
+    shareBox.hidden=true;
+});
+
+// Validate input
+
+function validateMessage() {
+
+    const text=message.value.trim();
+
+    if(!text) {
+
+        alert("편지 내용을 입력해주세요.");
+        return false;
+    }
+
+    savedMessage=message.value.slice(0,200);
+
+    return true;
+}
+
+// Replay tree
+
+function replay() {
+
+    start=performance.now();
+
+    window.scrollTo({
+        top:0,
+        behavior:"smooth"
+    });
+}
+
+// Show recipient screen
+
+function showLetter(isReceiver) {
+
+    receiverMode=isReceiver;
+
+    clearTimeout(typingTimer);
+
+    editor.hidden=true;
+    letter.hidden=false;
+    letterCard.hidden=true;
+    openButton.hidden=false;
+
+    document.getElementById("editButton")
+        .hidden=isReceiver;
+
+    document.getElementById("newButton")
+        .hidden=!isReceiver;
+
+    document.getElementById("receiverTitle")
+        .textContent=isReceiver
+        ? "당신에게 도착한 크리스마스 편지"
+        : "크리스마스 편지 미리보기";
+
+    replay();
+}
+
+// Preview
+
+function previewLetter() {
+
+    if(!validateMessage()) return;
+
+    showLetter(false);
+}
+
+// Open letter
+
+function openLetter() {
+
+    clearTimeout(typingTimer);
+
+    openButton.hidden=true;
+    letterCard.hidden=false;
+
+    const target=
+        document.getElementById("letterText");
+
+    target.textContent="";
+
+    const letters=Array.from(savedMessage);
+
+    let i=0;
+
+    function type() {
+
+        if(i<letters.length) {
+
+            target.textContent+=letters[i];
+            i++;
+
+            typingTimer=setTimeout(type,45);
+        }
+    }
+
+    type();
+
+    letterCard.scrollIntoView({
+        behavior:"smooth",
+        block:"center"
+    });
+}
+
+// Replay letter
+
+function replayLetter() {
+
+    showLetter(receiverMode);
+}
+
+// Edit letter
+
+function editLetter() {
+
+    clearTimeout(typingTimer);
+
+    editor.hidden=false;
+    letter.hidden=true;
+}
+
+// Generate share link
+
+function shareLetter() {
+
+    if(!validateMessage()) return;
+
+    const url=new URL(window.location.href);
+
+    url.search="";
+    url.hash="";
+
+    const data=new URLSearchParams();
+
+    data.set("letter",savedMessage);
+
+    url.hash=data.toString();
+
+    shareUrl.value=url.toString();
+
+    shareBox.hidden=false;
+
+    if(location.protocol==="file:") {
+
+        status.textContent=
+            "현재는 내 컴퓨터에서만 테스트할 수 있는 링크입니다. 웹사이트 게시 후 다른 사람에게 공유할 수 있습니다.";
+
+    } else {
+
+        status.textContent=
+            "편지 링크가 생성되었습니다. 링크를 복사하여 소중한 사람에게 전달해보세요.";
+    }
+
+    shareBox.scrollIntoView({
+        behavior:"smooth",
+        block:"nearest"
+    });
+}
+
+// Copy link
+
+async function copyLink() {
+
+    try {
+
+        if(!navigator.clipboard) {
+            throw new Error("Clipboard unavailable");
+        }
+
+        await navigator.clipboard.writeText(
+            shareUrl.value
+        );
+
+        status.textContent=
+            location.protocol==="file:"
+            ? "링크가 복사되었습니다. 현재는 로컬 테스트용입니다."
+            : "링크가 복사되었습니다!";
+
+    } catch(error) {
+
+        shareUrl.focus();
+        shareUrl.select();
+
+        status.textContent=
+            "선택된 주소를 직접 복사해주세요.";
+    }
+}
+
+// Test generated link
+
+function testLink() {
+
+    window.open(
+        shareUrl.value,
+        "_blank",
+        "noopener,noreferrer"
+    );
+}
+
+// Create a new letter
+
+function newLetter() {
+
+    const url=new URL(window.location.href);
+
+    url.search="";
+    url.hash="";
+
+    window.location.href=url.toString();
+}
+
+// Read shared letter
+
+function loadSharedLetter() {
+
+    const params=new URLSearchParams(
+        window.location.hash.slice(1)
+    );
+
+    const received=params.get("letter");
+
+    if(received && received.trim()) {
+
+        savedMessage=received.slice(0,200);
+
+        showLetter(true);
+    }
+}
+
+loadSharedLetter();
+
+</script>
+
+</body>
+</html>
